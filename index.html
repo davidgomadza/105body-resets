@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8000AGT — Advanced GeneticSynthesis Technology</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to bottom, #0a0e1a, #1a1f36);
+      color: #e0f7fa;
+      margin: 0;
+      padding: 15px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    h1 {
+      color: #4fc3f7;
+      margin-bottom: 5px;
+      font-size: 2.3em;
+    }
+    .subtitle {
+      color: #81d4fa;
+      margin-bottom: 25px;
+      font-size: 1.2em;
+    }
+    button {
+      background: #0288d1;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      margin: 6px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: 0.2s;
+    }
+    button:hover { background: #0277bd; }
+    button:disabled { background: #555; cursor: not-allowed; }
+    #multiplierBtn { background: #ff9800; display: none; }
+    #message {
+      min-height: 70px;
+      margin: 20px 0;
+      color: #ffcc80;
+      font-weight: bold;
+      white-space: pre-line;
+      padding: 12px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+    }
+    .section {
+      background: rgba(25,35,60,0.6);
+      padding: 15px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    #wheel {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 8px solid #333;
+      margin: 20px auto;
+      position: relative;
+      overflow: hidden;
+    }
+    #adjustments, #utilities {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      max-height: 350px;
+      overflow-y: auto;
+      padding: 10px;
+      background: rgba(30,40,70,0.4);
+      border-radius: 10px;
+    }
+    .cost-note {
+      color: #aed581;
+      font-style: italic;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>8000AGT</h1>
+    <div class="subtitle">Advanced GeneticSynthesis Technology</div>
+
+    <div class="section">
+      <h3>105 Life Adjustments (Execute Brain Commands)</h3>
+      <div id="adjustments"></div>
+    </div>
+
+    <div class="section">
+      <h3>Utilities Locker (128 Items)</h3>
+      <div id="utilities"></div>
+      <div class="cost-note" id="costDisplay">Utilities Opened: 0 | Total Cost: $100</div>
+      <button id="requestBtn" disabled>Say Request Phrase</button>
+    </div>
+
+    <div class="section">
+      <h3>Spin to Win AGT (Max: 0.00000008 AGT = 8 Years)</h3>
+      <div id="wheel"></div>
+      <button id="spinBtn">Spin to Win AGT</button>
+      <button id="multiplierBtn">[x3] Triple My Win!</button>
+      <div id="message"></div>
+    </div>
+  </div>
+
+  <script>
+    // █████████████████████████████████████████████████████████████████████████
+    // 105 RESET COMMANDS — EXACTLY AS IN DAVID GOMADZA'S EXECUTIVE SUMMARY
+    // █████████████████████████████████████████████████████████████████████████
+    const resetTargets = [
+      "anus", "vagina", "penal", "voice", "ears", "nose", "head", "accords", "Aveinstead", "veins",
+      "Aveinsteadchords", "bottomlip", "tongue", "tonguetop", "tonguetip", "tonguebottom", "tongueedge",
+      "tonguePerimeter", "tonguejoist", "neckvest", "necksider", "neckback", "necktight", "neckguard",
+      "neckmasser", "chestbelt", "chestvest2", "chesttight1", "shoulder", "shouldercollarbone",
+      "shoulderplate", "shoulderguard", "shitbelt", "shitchain", "sex", "sexarm", "sexhast", "sexvest",
+      "sexgit", "sexdrum", "sexdrive", "sexarmchair", "sexchain", "stomachbelly", "jointvest", "jawvest",
+      "jaw", "legvest", "armvest", "lips", "cheeks", "backspin", "spin", "joints", "heart", "telomeres",
+      "kidney", "liver", "brain", "eyes", "teeth", "gums", "hair", "skin", "neck", "chest", "abdomen",
+      "pelvis", "spine", "ribs", "clavicle", "humerus", "femur", "knee", "ankle", "wrist", "hand", "foot",
+      "nails", "sweatglands", "sebaceousglands", "adrenals", "thyroid", "pancreas", "spleen", "bladder",
+      "urethra", "prostate", "ovaries", "uterus", "fallopian", "breast", "diaphragm", "esophagus", "stomach",
+      "intestine", "colon", "rectum", "bile", "lymph", "marrow", "sperm", "egg", "placenta", "amniotic",
+      "cord", "fontanelle", "pineal", "pituitary", "hypothalamus", "cortex", "cerebellum", "brainstem",
+      "neuron", "synapse", "dopamine", "serotonin", "melatonin", "insulin", "cortisol", "testosterone",
+      "estrogen", "progesterone", "growthhormone", "leptin", "adiponectin", "IGF1", "cytokine", "chemokine",
+      "complement", "coagulation", "mastcell", "platelet", "erythropoiesis", "albumin", "clottingfactor",
+      "carotenoid", "flavonoid", "NADratio", "redox", "catalase", "superoxidedismutase"
+    ].slice(0, 105); // Enforce 105
+
+    // █████████████████████████████████████████████████████████████████████████
+    // RENDER 105 RESET BUTTONS
+    // █████████████████████████████████████████████████████████████████████████
+    const adjustmentsDiv = document.getElementById('adjustments');
+    const messageDiv = document.getElementById('message');
+
+    resetTargets.forEach(target => {
+      const btn = document.createElement('button');
+      // Human-readable label
+      const label = target
+        .replace(/([A-Z])/g, ' $1')
+        .replace(/([0-9])/g, ' $1')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .split(' ')
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ')
+        .replace('Ave Instead', 'Ave Instead')
+        .replace('Perimeter', 'Perimeter');
+
+      btn.textContent = `Reset ${label}`;
+      btn.onclick = () => {
+        const cmd = `start.${target.toLowerCase()}reset.start`;
+        messageDiv.textContent = cmd;
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cmd);
+          utter.rate = 0.85;
+          speechSynthesis.speak(utter);
+        }
+      };
+      adjustmentsDiv.appendChild(btn);
+    });
+
+    // █████████████████████████████████████████████████████████████████████████
+    // UTILITIES LOCKER (128)
+    // █████████████████████████████████████████████████████████████████████████
+    const utilitiesDiv = document.getElementById('utilities');
+    const costDisplay = document.getElementById('costDisplay');
+    const requestBtn = document.getElementById('requestBtn');
+    let openedCount = 0;
+
+    for (let i = 1; i <= 128; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.onclick = () => {
+        if (!btn.classList.contains('opened')) {
+          btn.classList.add('opened');
+          btn.style.background = '#4caf50';
+          openedCount++;
+          costDisplay.textContent = `Utilities Opened: ${openedCount} | Total Cost: $${100 + openedCount}`;
+          if (openedCount > 0) requestBtn.disabled = false;
+        }
+      };
+      utilitiesDiv.appendChild(btn);
+    }
+
+    requestBtn.onclick = () => {
+      messageDiv.textContent = "I request what I need from utilities for the body to make all 105 adjustments and body resets.";
+    };
+
+    // █████████████████████████████████████████████████████████████████████████
+    // SPIN TO WIN + [x3] MULTIPLIER
+    // █████████████████████████████████████████████████████████████████████████
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const multiplierBtn = document.getElementById('multiplierBtn');
+    let isSpinning = false;
+    let currentWin = 0;
+    let hasTripled = false;
+
+    // Draw wheel
+    const sectors = ['Lose', 'WIN AGT', 'Lose', 'Lose', 'Lose', 'Lose', 'Lose', 'Lose'];
+    const sectorCount = sectors.length;
+    const sectorDeg = 360 / sectorCount;
+
+    sectors.forEach((label, i) => {
+      const slice = document.createElement('div');
+      slice.style.position = 'absolute';
+      slice.style.width = '50%';
+      slice.style.height = '100%';
+      slice.style.transformOrigin = '0% 50%';
+      slice.style.transform = `rotate(${i * sectorDeg}deg) skewY(-72deg)`;
+      slice.style.backgroundColor = label === 'WIN AGT' ? '#4caf50' : '#188ade';
+      slice.style.border = '1px solid white';
+      slice.innerHTML = `<div style="position:absolute;top:50%;left:70%;transform:translate(-50%,-50%) rotate(36deg);font-size:8px;color:white;font-weight:bold;text-shadow:0 0 2px black;">${label}</div>`;
+      wheel.appendChild(slice);
+    });
+
+    spinBtn.onclick = () => {
+      if (isSpinning) return;
+      isSpinning = true;
+      messageDiv.textContent = "Spinning...";
+      multiplierBtn.style.display = 'none';
+      hasTripled = false;
+
+      const winIndex = 1;
+      const rotations = Math.floor(Math.random() * 5) + 2;
+      const targetDeg = 360 * rotations + (sectorCount - winIndex) * sectorDeg - sectorDeg / 2;
+
+      const start = performance.now();
+      const duration = 4000;
+
+      function animate(now) {
+        const elapsed = now - start;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        const deg = ease * targetDeg;
+        wheel.style.transform = `rotate(${deg}deg)`;
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          const normDeg = ((deg % 360) + 360) % 360;
+          const idx = Math.floor(normDeg / sectorDeg) % sectorCount;
+          if (idx === winIndex) {
+            currentWin = 0.00000008; // 8 years
+            messageDiv.textContent = `🎉 You won ${currentWin} AGT (8 years)!\nClick [x3] to triple your win!`;
+            multiplierBtn.style.display = 'inline-block';
+            multiplierBtn.disabled = false;
+          } else {
+            messageDiv.textContent = "No win this time. Keep spinning!";
+          }
+          isSpinning = false;
+        }
+      }
+      requestAnimationFrame(animate);
+    };
+
+    multiplierBtn.onclick = () => {
+      if (!hasTripled) {
+        currentWin *= 3; // 24 years
+        messageDiv.textContent = 
+          `🚀 Multiplied! You now have ${currentWin} AGT (24 years)!\n` +
+          "I request what I need from utilities for the body to make all 105 adjustments and body resets.";
+        multiplierBtn.disabled = true;
+        hasTripled = true;
+      }
+    };
+  </script>
+</body>
+</html>
+
